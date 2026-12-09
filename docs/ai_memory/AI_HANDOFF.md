@@ -4,7 +4,7 @@
 
 **Reference document.** `roadmap_PFE_RAG_SLM_alignee_encadrant.docx` (revised per the supervisor). Phases 0–8; tracker = `docs/ROADMAP_TRACKING.md` (do not create another roadmap). The roadmap defers: SQL timetables, change detection, incremental re-indexing, website integration, deployment, multi-user, exhaustive model comparison.
 
-**State (2026-10-19).**
+**State (2026-10-23).**
 - Audit done (repo cloned and checked by the assistant, no Ollama). Verified: extraction/chunking reproducible (regenerated files identical), 42 chunks, 24/24 fact checks, rules 20/20, Chroma index 42×1024 consistent. Student-verified earlier: retrieval eval (12/12 in 5 language variants **with** a Darija→French lexicon; circular test), `ask` correct on FR/EN examples.
 - Phase status: 0 done · 1 done · 2 partial (no provenance manifest; 3 pages transcribed by hand) · 3 partial (**no abstention**: `MIN_SCORE=0.0`) · 4 **not done** · 5 partial (guide only; no official regulation) · 6 partial (SLM alone 4/11 and 0/3 intermediate verdicts; rules in code OK) · 7–8 not started.
 - Incident handled: the repo was public and tracked phone numbers of students; it is now private, sensitive/generated files are untracked (`.gitignore`), **history still contains them** (commit `700574c`; decision D17).
@@ -14,7 +14,7 @@
 
 **Blockers / open.** Supervisor answers pending (19 questions in the progress report; key: Q1 official texts, Q3 personal data, Q4–Q7 grading rules, Q8 Darija output, Q12 independent test set, Q14 hybrid approach). Darija generation is frozen (D18, to validate).
 
-**Next exact step.** Roadmap **Phase 4**, method D20 = validate the guide chunk by chunk in batches: the student reviews `evaluation/gold/guide_questions.csv` (batch 1 = pages 10–12, 22 questions), then `py -m evaluation.gold_check` and `py -m evaluation.run_coverage --mode retrieval|oracle|e2e --pages 10-12`, pastes outputs; next batches follow. Afterwards the rest of Phase 4: create `evaluation/` with answerable / ambiguous / out-of-corpus questions + a no-retrieval baseline, calibrate `MIN_SCORE` (abstention), measure latency and memory.
+**Next exact step.** Roadmap **Phase 4**, method D20 = validate the guide chunk by chunk in batches: batch 1 (pages 10–12, 22 questions) is DONE: 22/22 in retrieval, oracle and e2e (student's outputs); batch 2 (pages 13–18, 33 questions) is drafted and offline-checked: the student reviews it, runs `py -m evaluation.gold_check` and `py -m evaluation.run_coverage --mode retrieval|oracle|e2e --pages 13-18`, pastes outputs; then pages 2–6 and clubs. Latency to tune later: e2e median 30 s, max 103 s. Afterwards the rest of Phase 4: create `evaluation/` with answerable / ambiguous / out-of-corpus questions + a no-retrieval baseline, calibrate `MIN_SCORE` (abstention), measure latency and memory.
 
 **Key commands** (repo root): `py -m src.ingest.extract_pages` · `py -m src.ingest.chunk_pages` · `py -m src.retrieval.index_chunks` · `py -m src.app.ask "question" --debug` · `py -m evaluation.eval_retrieval` · `py -m tests.test_rules`. Full list: `docs/ai_memory/AI_CONTEXT.md` §8.
 

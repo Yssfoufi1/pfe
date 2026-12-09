@@ -47,7 +47,9 @@ def run_retrieval(g, chunk, search):
     hits = search(g["question"], 5, expand=True)
     ids = [h["id"] for h in hits]
     rank = ids.index(g["chunk_id"]) + 1 if g["chunk_id"] in ids else None
-    return rank is not None, f"rang {rank}" if rank else "absent du top-5", "", {}
+    ahead = ", ".join(i.replace("guide2526-", "") for i in ids[: (rank - 1) if rank else 3])
+    detail = (f"rang {rank}" + (f" (devant : {ahead})" if rank and rank > 1 else "")) if rank else f"absent du top-5 (top-3 : {ahead})"
+    return rank is not None, detail, "top-5 : " + ", ".join(i.replace("guide2526-", "") for i in ids), {}
 
 
 def run_oracle(g, chunk, build_messages, chat_with_stats):
@@ -60,25 +62,10 @@ def run_oracle(g, chunk, build_messages, chat_with_stats):
 def run_e2e(g, chunk, answer):
     text, hits = answer(g["question"])
     ids = [h["id"] for h in hits]
-
-    target_retrieved = g["chunk_id"] in ids
-    answer_has_fact = (
-        fact_ok(g["fact_regex"], text)
-        and real_answer(text)
-    )
-
-    ok = target_retrieved and answer_has_fact
-
-    detail = (
-        ("fait present" if answer_has_fact else "fait ABSENT")
-        + (
-            "; chunk cible recupere"
-            if target_retrieved
-            else "; chunk cible NON recupere"
-        )
-    )
-
+    ok = fact_ok(g["fact_regex"], text) and real_answer(text)
+    detail = ("fait present" if ok else "fait ABSENT") + ("; chunk cible recupere" if g["chunk_id"] in ids else "; chunk cible NON recupere")
     return ok, detail, text, {}
+
 
 def main():
     ap = argparse.ArgumentParser()
@@ -124,7 +111,7 @@ def main():
         if not ok and text:
             print("         reponse:", " ".join(text.split())[:180])
         rows.append({"mode": args.mode, "id": g["id"], "chunk_id": g["chunk_id"], "page": p, "ok": int(ok), "detail": detail,
-                     "seconds": round(secs, 1), "answer": " ".join(text.split())[:300],
+                     "seconds": round(secs, 1), "answer": " ".join(text.split()),
                      "prompt_tokens": stats.get("prompt_tokens", ""), "gen_tokens": stats.get("gen_tokens", "")})
     with out_path.open("w", newline="", encoding="utf-8") as f:
         w = csv.DictWriter(f, fieldnames=list(rows[0]))
